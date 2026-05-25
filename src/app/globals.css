@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #080d1a;
+  color: #f1f5f9;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-image:
+    radial-gradient(900px circle at 5% -5%, rgba(245, 158, 11, 0.07), transparent 45%),
+    radial-gradient(900px circle at 100% 0%, rgba(14, 165, 233, 0.06), transparent 50%),
+    radial-gradient(700px circle at 100% 100%, rgba(20, 184, 166, 0.05), transparent 50%);
+  background-attachment: fixed;
+}
+
+/* Subtle gridlines */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.4);
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Card surface utility */
+@layer components {
+  .surface {
+    @apply bg-card border border-border rounded-xl shadow-card;
+  }
+  .surface-2 {
+    @apply bg-card-2 border border-border rounded-xl;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-medium;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all
+      focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-bg hover:bg-primary-400 active:scale-[0.98] shadow-glow;
+  }
+  .btn-secondary {
+    @apply btn bg-card-2 text-text-primary border border-border hover:border-border-2 hover:bg-card;
+  }
+  .btn-ghost {
+    @apply btn text-text-secondary hover:text-text-primary hover:bg-card-2;
+  }
+  .btn-danger {
+    @apply btn bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25;
+  }
+  .input {
+    @apply w-full rounded-lg bg-bg/50 border border-border px-3 py-2 text-sm text-text-primary placeholder:text-text-muted
+      focus:border-primary/60 focus:bg-bg/80 outline-none transition-colors;
+  }
+  .label {
+    @apply text-xs font-medium uppercase tracking-wider text-text-secondary mb-1.5 block;
+  }
+  .table-cell {
+    @apply px-4 py-3 text-sm;
+  }
+  .divider {
+    @apply h-px w-full bg-border;
+  }
+}
+
+/* Numeric tabular */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animation helper */
+.fade-in {
+  animation: fade-in 240ms ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
