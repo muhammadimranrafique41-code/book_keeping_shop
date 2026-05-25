@@ -191,12 +191,12 @@ export const LEDGER_ENTRIES: LedgerEntry[] = [
 
 // ── Users ────────────────────────────────────────────────────────
 export const SYSTEM_USERS: SystemUser[] = [
-  { id: "u-001", fullName: "Alex Morgan",   username: "owner",   email: "alex.morgan@bks.shop",   roles: ["owner"],            status: "active",   lastLogin: "2026-05-25 09:14", avatarColor: "#f59e0b" },
-  { id: "u-002", fullName: "Priya Shah",    username: "manager", email: "priya.shah@bks.shop",    roles: ["manager"],          status: "active",   lastLogin: "2026-05-25 08:42", avatarColor: "#0ea5e9" },
-  { id: "u-003", fullName: "Diego Rivera",  username: "cashier", email: "diego.rivera@bks.shop",  roles: ["cashier"],          status: "active",   lastLogin: "2026-05-25 09:01", avatarColor: "#14b8a6" },
-  { id: "u-004", fullName: "Naomi Osei",    username: "auditor", email: "naomi.osei@bks.shop",    roles: ["auditor"],          status: "active",   lastLogin: "2026-05-24 17:30", avatarColor: "#a78bfa" },
-  { id: "u-005", fullName: "Mei Tanaka",    username: "mei.t",   email: "mei.tanaka@bks.shop",    roles: ["cashier"],          status: "active",   lastLogin: "2026-05-25 08:55", avatarColor: "#f472b6" },
-  { id: "u-006", fullName: "Liam Whitaker", username: "liam.w",  email: "liam.w@bks.shop",        roles: ["manager","auditor"],status: "inactive", lastLogin: "2026-05-12 14:20", avatarColor: "#22d3ee" },
+  { id: "u-001", fullName: "Alex Morgan",   username: "owner",   email: "alex.morgan@bks.shop",   roles: ["owner"],            status: "active",   lastLogin: "25-05-2026 09:14", avatarColor: "#f59e0b" },
+  { id: "u-002", fullName: "Priya Shah",    username: "manager", email: "priya.shah@bks.shop",    roles: ["manager"],          status: "active",   lastLogin: "25-05-2026 08:42", avatarColor: "#0ea5e9" },
+  { id: "u-003", fullName: "Diego Rivera",  username: "cashier", email: "diego.rivera@bks.shop",  roles: ["cashier"],          status: "active",   lastLogin: "25-05-2026 09:01", avatarColor: "#14b8a6" },
+  { id: "u-004", fullName: "Naomi Osei",    username: "auditor", email: "naomi.osei@bks.shop",    roles: ["auditor"],          status: "active",   lastLogin: "24-05-2026 17:30", avatarColor: "#a78bfa" },
+  { id: "u-005", fullName: "Mei Tanaka",    username: "mei.t",   email: "mei.tanaka@bks.shop",    roles: ["cashier"],          status: "active",   lastLogin: "25-05-2026 08:55", avatarColor: "#f472b6" },
+  { id: "u-006", fullName: "Liam Whitaker", username: "liam.w",  email: "liam.w@bks.shop",        roles: ["manager","auditor"],status: "inactive", lastLogin: "12-05-2026 14:20", avatarColor: "#22d3ee" },
 ];
 
 // ── Time-series for charts ───────────────────────────────────────
@@ -260,21 +260,97 @@ export const PROFIT_LOSS_MONTHLY = [
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────
+
+/**
+ * Currency formatter — Pakistani Rupee.
+ *
+ * `Intl.NumberFormat` with `currency: "PKR"` renders the symbol as either
+ * "PKR" or "Rs" depending on the host's CLDR data, which is not reliable
+ * across browsers and Node versions. We format the number with en-PK
+ * grouping and prepend a hard-coded "Rs " so the output is identical
+ * everywhere the app runs.
+ */
 export const formatCurrency = (n: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  `Rs ${new Intl.NumberFormat("en-PK", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(n);
+  }).format(n)}`;
 
 export const formatNumber = (n: number, fractionDigits = 0) =>
-  new Intl.NumberFormat("en-US", {
+  new Intl.NumberFormat("en-PK", {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(n);
 
+/**
+ * Pad a number to two digits ("3" → "03").
+ */
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * Parse a value into a Date without surprises:
+ *   - "YYYY-MM-DD"            → local-midnight Date (avoids the UTC shift
+ *                              that `new Date("2026-05-25")` produces)
+ *   - "YYYY-MM-DD HH:mm[:ss]" → local Date
+ *   - any other ISO / Date    → passed through to the Date constructor
+ */
+function parseDate(value: string | Date): Date | null {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value;
+  }
+  if (typeof value !== "string" || value.trim() === "") return null;
+
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (dateOnly) {
+    const [, y, m, d] = dateOnly;
+    return new Date(Number(y), Number(m) - 1, Number(d));
+  }
+
+  const dateTime =
+    /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(value);
+  if (dateTime) {
+    const [, y, m, d, hh, mi, ss] = dateTime;
+    return new Date(
+      Number(y),
+      Number(m) - 1,
+      Number(d),
+      Number(hh),
+      Number(mi),
+      ss ? Number(ss) : 0,
+    );
+  }
+
+  const fallback = new Date(value);
+  return Number.isNaN(fallback.getTime()) ? null : fallback;
+}
+
+/**
+ * Format a date as "DD-MM-YYYY". Returns "—" for missing / unparseable
+ * input so table cells never crash on a bad row.
+ */
+export const formatDate = (value: string | Date | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  const d = parseDate(value);
+  if (!d) return "—";
+  return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`;
+};
+
+/**
+ * Format a date as "DD-MM-YYYY HH:mm" (24-hour). Same fallback semantics
+ * as `formatDate`.
+ */
+export const formatDateTime = (
+  value: string | Date | null | undefined,
+): string => {
+  if (value === null || value === undefined) return "—";
+  const d = parseDate(value);
+  if (!d) return "—";
+  return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+};
+
+/** Short relative label used in tooltips / sparklines. */
 export const formatRelative = (iso: string) => {
-  const d = new Date(iso);
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const d = parseDate(iso);
+  if (!d) return "—";
+  return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}`;
 };

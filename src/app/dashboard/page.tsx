@@ -7,21 +7,22 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import {
     CATEGORY_REVENUE,
     formatCurrency,
+    formatDate,
     formatNumber,
     INVENTORY,
     SALES_TREND_30D,
     TOP_ITEMS,
-    TRANSACTIONS,
+    TRANSACTIONS
 } from "@/lib/mock-data";
 import {
     AlertTriangle,
     ArrowRight,
     Box,
     ChevronRight,
-    DollarSign,
     PackageSearch,
     Receipt,
     TrendingUp,
+    Wallet
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -67,7 +68,7 @@ export default function DashboardPage() {
           value={formatCurrency(todaySales)}
           delta={12.4}
           deltaLabel="vs yesterday"
-          icon={DollarSign}
+          icon={Wallet}
           accent="amber"
           spark={sparkSales}
         />
@@ -186,7 +187,7 @@ export default function DashboardPage() {
                   tickLine={false}
                   axisLine={false}
                   tick={{ fill: "#64748b", fontSize: 11 }}
-                  tickFormatter={(v) => `$${(v / 1000).toFixed(1)}k`}
+                  tickFormatter={(v) => `Rs ${(v / 1000).toFixed(1)}k`}
                 />
                 <Tooltip
                   contentStyle={{
@@ -364,7 +365,7 @@ export default function DashboardPage() {
                   <p className="text-sm font-semibold tabular">
                     {formatCurrency(t.total)}
                   </p>
-                  <p className="text-[11px] text-text-muted">{t.txnDate}</p>
+                  <p className="text-[11px] text-text-muted">{formatDate(t.txnDate)}</p>
                 </div>
               </li>
             ))}

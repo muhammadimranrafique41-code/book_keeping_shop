@@ -70,12 +70,27 @@ export class AuthService {
         throw ApiError.badRequest("One or more roles not found");
       }
 
-      // user.$set("roles", roleRows) — direct association set
-      await (user as User & { $set?: any }).$set?.("roles", roleRows, {
+      // Sequelize 6 generates `setRoles` from the User.belongsToMany(Role)
+      // association declared in models/index.ts. The previous `$set` call
+      // (sequelize-typescript syntax) silently no-oped under vanilla
+      // Sequelize, leaving every newly-created user with zero roles.
+      await (
+        user as User & {
+          setRoles: (
+            roles: Role[],
+            options: { transaction: typeof t },
+          ) => Promise<void>;
+        }
+      ).setRoles(roleRows, { transaction: t });
+
+      // Re-fetch with roles eagerly loaded so the controller returns the
+      // full record (with role names) in the success envelope.
+      const withRoles = await User.findByPk(user.id, {
+        include: [{ model: Role, as: "roles" }],
         transaction: t,
       });
 
-      return user;
+      return withRoles ?? user;
     });
   }
 

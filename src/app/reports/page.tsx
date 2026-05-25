@@ -165,7 +165,7 @@ export default function ReportsPage() {
                   tickLine={false}
                   axisLine={false}
                   tick={{ fill: "#64748b", fontSize: 11 }}
-                  tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                  tickFormatter={(v) => `Rs ${(v / 1000).toFixed(0)}k`}
                 />
                 <Tooltip
                   contentStyle={{
@@ -228,7 +228,7 @@ export default function ReportsPage() {
                   tickLine={false}
                   axisLine={false}
                   tick={{ fill: "#64748b", fontSize: 10 }}
-                  tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                  tickFormatter={(v) => `Rs ${(v / 1000).toFixed(0)}k`}
                 />
                 <YAxis
                   type="category"

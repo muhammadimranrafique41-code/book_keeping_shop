@@ -7,8 +7,9 @@ import { cn } from "@/lib/cn";
 import {
     ACCOUNTS,
     formatCurrency,
+    formatDate,
     LEDGER_ENTRIES,
-    type Account,
+    type Account
 } from "@/lib/mock-data";
 import {
     ArrowDownRight,
@@ -150,7 +151,7 @@ export default function LedgerPage() {
                     className="border-b border-border/60 hover:bg-card-2/40 transition-colors"
                   >
                     <td className="table-cell text-text-secondary text-sm tabular">
-                      {e.date}
+                      {formatDate(e.date)}
                     </td>
                     <td className="table-cell">
                       <code className="text-xs text-primary font-semibold tabular">

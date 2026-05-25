@@ -15,10 +15,11 @@ import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/cn";
 import {
     formatCurrency,
+    formatDate,
     formatNumber,
     type Transaction,
     type TxnStatus,
-    type TxnType,
+    type TxnType
 } from "@/lib/mock-data";
 import { useToast } from "@/lib/toast";
 import {
@@ -271,7 +272,7 @@ export default function TransactionsPage() {
                         </span>
                       </td>
                       <td className="table-cell text-sm text-text-secondary tabular">
-                        {t.txnDate}
+                        {formatDate(t.txnDate)}
                       </td>
                       <td className="table-cell">
                         <p className="text-sm font-medium">{t.party}</p>
@@ -449,7 +450,7 @@ function TxnDetailModal({
                 </StatusBadge>
               }
             />
-            <KV label="Date" value={txn.txnDate} />
+            <KV label="Date" value={formatDate(txn.txnDate)} />
             <KV label="Party" value={txn.party} />
             <KV label="Created By" value={txn.createdBy} />
           </div>
